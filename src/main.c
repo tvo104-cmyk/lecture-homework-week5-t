@@ -6,7 +6,7 @@ int sum;
 
 #include "uart.h"  // UART driver code file
 
-int main() {
+int cs122a_main() {
   int i;
   sum = 10;
   char string[64];
@@ -23,7 +23,6 @@ int main() {
     uprints(up, "\n\r");
     if (strcmp(string, "end") == 0) break;
   }
-
   uprints(up, "Compute sum of array:\n\r");
   sum = 0;
   for (i = 0; i < 10; i++) sum += v[i];

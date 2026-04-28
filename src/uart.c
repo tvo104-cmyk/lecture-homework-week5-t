@@ -11,17 +11,40 @@ UART uart[4];  // 4 UART structures
 uint8_t uart_rate_divisors[] = {0x04, 0x0C, 0x18, 0x20, 0x30};
 
 // UART initialization function
-int uart_init() {
-  int i;
-  UART* up;
-  for (i = 0; i < 4; i++) {  // uart0 to uart2 are adjacent
-    up = &uart[i];
-    up->base = (char*)(0x101F1000 + i * 0x1000);
-    up->n = i;
-  }
-  uart[3].base = (char*)(0x10009000);  // uart3 at 0x10009000
-}
+int uart_init()
+{
+    int i;
+    UART *up;
+    int divisor;
+    int baudrate;
+    int lcr;
 
+    for (i = 0; i < 3; i++) {
+        up = &uart[i];
+        up->base = (char *)(0x101F1000 + i * 0x1000);
+        *(up->base + UARTIBRD) = uart_rate_divisors[4 - i];
+        *(up->base + UARTLCR) = 0x60;
+
+        up->n = i;
+    }
+    up = &uart[3];
+    up->base = (char *)(0x10009000);
+    *(up->base + UARTIBRD) = 0x0C;
+    *(up->base + UARTLCR)  = 0x60;
+
+    up->n = 3;
+    for (i = 0; i < 4; i++) {
+        up = &uart[i];
+        divisor = *(up->base + UARTIBRD);
+        lcr      = *(up->base + UARTLCR);
+        baudrate = 7380000 / (16 * divisor);
+
+        uprintf(&uart[0], "UART[%d] Baudrate: %d\n", i, baudrate);
+        uprintf(&uart[0], "UART[%d] Line Control Register: 0x%x\n", i, lcr);
+    }
+
+    return 0;
+}
 // input a char from UART pointed by up
 int ugetc(UART* up) {
   while (*(up->base + UARTFR) & RXFE);  // loop if UFR is RXFE
